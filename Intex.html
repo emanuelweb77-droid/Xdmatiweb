@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Roblox API</title>
+</head>
+<body>
+    <h2>Prueba de búsqueda de usuario Roblox</h2>
+    <input type="text" id="userInput" placeholder="Escribe un username" style="width: 300px; padding: 10px;">
+    <div id="resultado" style="margin-top: 20px;"></div>
+
+    <script>
+        const userInput = document.getElementById('userInput');
+        const resultado = document.getElementById('resultado');
+        let timeout;
+
+        userInput.addEventListener('input', function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(buscarUsuario, 500);
+        });
+
+        async function buscarUsuario() {
+            const username = userInput.value.trim();
+            
+            if (username.length < 3) {
+                resultado.innerHTML = '<p>⏳ Escribe al menos 3 caracteres...</p>';
+                return;
+            }
+            
+            resultado.innerHTML = '<p>🔄 Buscando a <strong>' + username + '</strong> en Roblox...</p>';
+            
+            try {
+                const url = `https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(username)}&limit=5`;
+                const respuesta = await fetch(url);
+                const datos = await respuesta.json();
+                
+                if (datos.data && datos.data.length > 0) {
+                    // Buscar coincidencia exacta
+                    const exacto = datos.data.find(u => u.name.toLowerCase() === username.toLowerCase());
+                    const usuario = exacto || datos.data[0];
+                    
+                    resultado.innerHTML = `
+                        <div style="background: #e0ffe0; padding: 10px;">
+                            ✅ <strong>USUARIO ENCONTRADO</strong><br>
+                            Nombre real: ${usuario.name}<br>
+                            ID: ${usuario.id}<br>
+                            <img src="https://www.roblox.com/headshot-thumbnail/image?userId=${usuario.id}&width=48&height=48&format=png" style="border-radius: 50%; margin-top: 10px;">
+                        </div>
+                    `;
+                } else {
+                    resultado.innerHTML = `<p>❌ Usuario "${username}" no encontrado en Roblox</p>`;
+                }
+            } catch (error) {
+                resultado.innerHTML = `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        console.log("Página de prueba lista. Escribe un nombre de usuario de Roblox.");
+    </script>
+</body>
+</html>
